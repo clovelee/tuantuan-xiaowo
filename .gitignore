@@ -1,0 +1,20 @@
+# 构建产物与截图
+xhs/_work/play/
+xhs/_work/smoke/
+xhs/_work/smoke2/
+*.miora
+*.zip
+!xhs/releases/*.zip
+
+# 发布回执（含账号标识与登录态，不入库）
+upload-kit/
+xhs/upload-kit/
+
+# 抖音小站 CLI 运行态
+.douyin-interact-bridge-cli/
+
+# 系统与依赖
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc

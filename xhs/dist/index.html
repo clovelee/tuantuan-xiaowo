@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>团团的小窝</title>
+<meta name="description" content="帮圆滚滚小宠物打扫小窝，解锁小装扮。治愈清洁小游戏。">
+<style>
+/* Chrome 61 基线：不用 inset / gap / 现代伪类；所有资源包内，无外联 */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 20% 10%,#ffe3ee,#f4ecff 55%,#e6f7f1);color:#5b3550;font:15px/1.5 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none}
+#app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;position:relative;padding-top:calc(var(--content-top,96px) + 8px);padding-bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + 8px)}
+#game{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff7ef}
+header{display:flex;align-items:center;padding:0 12px}
+.round+ .round{margin-left:10px}
+header .t{flex:1;min-width:0}
+h1{font-size:17px;letter-spacing:.08em}
+#bar{height:12px;background:#fff;border-radius:9px;margin-top:4px;overflow:hidden;border:2px solid #5b3550}
+#fill{height:100%;width:0;background:repeating-linear-gradient(115deg,#ff8fb1 0 9px,#ffb0c8 9px 18px);transition:width .15s}
+#pct{font-weight:700;font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
+.round{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid #5b3550;box-shadow:0 3px 0 #5b3550;font-size:12px;font-weight:700}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0}
+#game{touch-action:none;border-radius:26px;border:3px solid #5b3550;box-shadow:0 6px 0 rgba(91,53,80,.25);background:#fff7ef}
+#tools{display:flex;justify-content:center;padding:8px 12px}
+.tool{background:#fff;border:2.5px solid #5b3550;border-radius:20px;padding:4px 0 6px;box-shadow:0 5px 0 #5b3550;font-weight:700;font-size:13px;position:relative;transition:transform .15s,background .2s;flex:1;max-width:110px}
+.tool + .tool{margin-left:10px}
+.tool svg{width:42px;height:42px;display:block;margin:0 auto}
+.tool[aria-pressed=true]{background:#ffd978;transform:translateY(-4px);box-shadow:0 9px 0 #5b3550}
+.tool.locked{opacity:.45}
+.tool.done::after{content:"✓";position:absolute;top:-8px;right:-4px;width:22px;height:22px;border-radius:50%;background:#8fd9c4;border:2px solid #5b3550;font-size:13px;line-height:18px;text-align:center}
+.ov{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(91,53,80,.42)}
+.ov[hidden]{display:none}
+.card{width:100%;max-height:100%;overflow:auto;background:#fff7ef;border:3px solid #5b3550;border-radius:28px;padding:18px;text-align:center;box-shadow:0 8px 0 #5b3550}
+.card h2{font-size:24px;letter-spacing:.1em}
+.card p{font-size:14px;margin:6px 0}
+.big{background:#e85f8c;color:#fff;font-weight:700;font-size:17px;border:2.5px solid #5b3550;border-radius:99px;padding:10px 34px;box-shadow:0 5px 0 #5b3550;margin-top:12px}
+#petPrev{width:170px;height:160px}
+.rooms,.acc{display:flex;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.chip{background:#fff;border:2px solid #5b3550;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.chip + .chip{margin-left:8px}
+.chip[aria-pressed=true]{background:#c9b6f2}
+.chip:disabled{opacity:.4;cursor:default}
+#shot{width:100%;max-width:270px;border-radius:16px;border:2px solid #5b3550;margin-top:6px;-webkit-touch-callout:default}
+#end .card{padding:14px 16px 16px}
+#end h2{font-size:22px}
+#end .tip{font-size:12px;margin:6px 0 0;opacity:.85}
+#end .big{margin-top:10px;padding:9px 30px}
+#boot{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:var(--content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));box-sizing:border-box;background:radial-gradient(circle at 20% 10%,#ffe3ee,#f4ecff 55%,#e6f7f1);color:#5b3550;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;z-index:50}
+#boot[hidden]{display:none}
+#boot h1{font-size:32px;margin:0 0 14px;color:#5b3550}
+#boot p{margin:0 0 10px;line-height:1.6;max-width:300px}
+#boot .status{font-size:14px;opacity:.75;margin-top:8px}
+#end-actions{margin-top:8px}
+.end-row{display:block;white-space:nowrap}
+.end-btn{display:inline-block;background:#fff;border:2px solid #5b3550;border-radius:99px;padding:5px 14px;font-size:12px;font-weight:700;margin:0 5px 8px}
+.end-btn.reward{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite">
+  <h1>团团的小窝</h1>
+  <p>帮圆滚滚小宠物打扫小窝，解锁小装扮。</p>
+  <p class="status">正在准备游戏… 若长时间未就绪，请退出后重新打开。</p>
+</div>
+<div id="app">
+  <header>
+    <div class="t"><h1 id="room">团团的小窝</h1><div id="bar"><div id="fill"></div></div></div>
+    <div id="pct">0%</div>
+    <button class="round" id="home" aria-label="回到首页">首页</button>
+    <button class="round" id="mute" aria-label="声音开关">声开</button>
+  </header>
+  <div id="stage"><canvas id="game" aria-label="清洁区域，点击或滑动打扫"></canvas></div>
+  <nav id="tools">
+    <button class="tool" data-i="0"><svg viewBox="0 0 48 48" stroke="#5b3550" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M34 6 23 24" stroke-width="6"/><path d="M34 6 23 24" stroke="#c9b6f2" stroke-width="2.5"/><path d="M17 21l13 8-7 13c-6 1-13-3-15-8z" fill="#ffd978"/><path d="M15 27l12 8M15 37l4-6M20 40l3-5" fill="none"/></svg>小扫帚</button>
+    <button class="tool" data-i="1"><svg viewBox="0 0 48 48" stroke="#5b3550" stroke-width="2.5"><rect x="8" y="22" width="30" height="18" rx="8" fill="#ff8fb1"/><circle cx="15" cy="31" r="1.5"/><circle cx="26" cy="34" r="1.5"/><circle cx="31" cy="29" r="1.5"/><circle cx="17" cy="17" r="8" fill="#fff"/><circle cx="31" cy="15" r="6" fill="#fff"/><circle cx="39" cy="24" r="4" fill="#fff"/></svg>泡泡海绵</button>
+    <button class="tool" data-i="2"><svg viewBox="0 0 48 48" stroke="#5b3550" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M6 20c0-9 16-13 22-6l-3 7z" fill="#8fd9c4"/><path d="M24 12l8-6c6-3 12 2 10 8l-6 20" fill="none" stroke-width="5"/><path d="M10 27l-3 8M17 27v10M24 27l3 8" stroke="#52b7e8" stroke-width="3.5"/></svg>小花洒</button>
+  </nav>
+  <div class="ov" id="start">
+    <div class="card">
+      <h2>团团的小窝</h2>
+      <p>团团在外面疯玩了一天，家里全是泥巴和落叶。<br>帮它把小家重新变得香香的吧！</p>
+      <canvas id="petPrev"></canvas>
+      <p><b>扫一扫 → 打泡泡 → 冲干净</b><br>手指滑动擦拭，轻点可以“啵”地清一大块</p>
+      <div class="rooms" id="rooms"></div>
+      <div class="acc" id="acc0"></div>
+      <button class="big" id="go">开始打扫</button>
+    </div>
+  </div>
+  <div class="ov" id="end" hidden>
+    <div class="card">
+      <h2 id="endTitle">香香的！</h2>
+      <img id="shot" alt="打扫前后对比卡">
+      <p class="tip">长按图片可以保存</p>
+      <div id="end-actions">
+        <div class="end-row">
+          <button class="end-btn" id="act-save">保存到相册</button>
+          <button class="end-btn" id="act-note">发笔记</button>
+        </div>
+        <div class="end-row">
+          <button class="end-btn reward" id="act-reward">赞赏支持</button>
+          <button class="end-btn" id="act-follow">关注作者</button>
+        </div>
+      </div>
+      <button class="big" id="next">下一个房间</button>
+    </div>
+  </div>
+</div>
+<!-- 业务脚本全部外置；容器禁止内联脚本、行内事件与 ES module，按依赖顺序加载 -->
+<script defer src="./platform.js"></script>
+<script defer src="./main.js"></script>
+</body>
+</html>
